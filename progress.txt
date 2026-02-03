@@ -32,10 +32,37 @@ around Lesson 10 (Web UI). It wraps @erc7824/nitrolite with auto-reconnection, r
 correlation, and event subscriptions -- and works in the browser without needing the `ws` package.
 Could significantly simplify the React integration. Link also in LESSON_PLAN.md under Yellow documentation.
 
+== Lesson 2: Authentication ==
+Status: COMPLETED
+
+Files created:
+- src/helpers/rpc.ts (sendAndWait helper: correlates request/response by method name)
+- src/helpers/auth.ts (reusable authenticate() function: 3-step auth flow)
+- src/scripts/02-auth.ts (demo script that authenticates Bettor A)
+- .env (generated fresh test private keys for all 3 wallets)
+
+Issues encountered & resolved:
+1. parseAuthRequestResponse vs parseAuthChallengeResponse: The Clearnode responds to
+   auth_request with method "auth_challenge", so must use parseAuthChallengeResponse
+2. Allowance asset must be "ytest.usd" (not "usd"). The Clearnode rejects unsupported
+   token symbols with an explicit error.
+3. sendAndWait initially used simple string.includes() matching which was fragile.
+   Upgraded to parse JSON and match the method field properly, plus detect error
+   responses to fail fast instead of timing out.
+
+Key implementation notes:
+- generatePrivateKey() comes from viem/accounts (not from nitrolite)
+- createAuthRequestMessage() does NOT take a signer (it's the initial unauthenticated request)
+- createAuthVerifyMessageFromChallenge() takes the EIP-712 signer + raw challenge string
+- createECDSAMessageSigner(sessionPrivateKey) returns the MessageSigner for subsequent calls
+- Default auth scope: "console", application: "yellow-quickstart"
+
 Directory structure so far:
   src/
     config.ts
     scripts/
       01-connect.ts
-    helpers/    (empty, for lesson 2)
+    helpers/
+      rpc.ts
+      auth.ts
     market/     (empty, for lesson 5)
