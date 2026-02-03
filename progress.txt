@@ -57,6 +57,26 @@ Key implementation notes:
 - createECDSAMessageSigner(sessionPrivateKey) returns the MessageSigner for subsequent calls
 - Default auth scope: "console", application: "yellow-quickstart"
 
+== Lesson 3: Getting Test Tokens ==
+Status: COMPLETED
+
+Files created:
+- src/scripts/03-faucet.ts (requests tokens + verifies balances)
+
+Key findings:
+1. Faucet URL: POST https://clearnet-sandbox.yellow.com/faucet/requestTokens
+   Body: { "userAddress": "<address>" }
+2. Faucet gives 10,000,000 ytest.usd per request (10 USD, 6 decimals)
+3. Tokens go directly to the UNIFIED BALANCE (off-chain), not on-chain ERC-20.
+   No need for on-chain balanceOf check -- just query via get_ledger_balances RPC.
+4. The lesson plan mentioned checking on-chain ERC-20 balanceOf, but that's not how
+   faucet tokens work -- they're credited directly to the clearing layer.
+
+Wallet addresses:
+- Bettor A: 0x3dA57c30d203238CaA8A641DC175A112beaCce4E
+- Bettor B: 0xcDE5F3E39c539f025874EfD8DE127781C6597e75
+- Judge:    0xAcbc1429B4b050573B025C6dD6f9FaDC9B4AFD8A
+
 Directory structure so far:
   src/
     config.ts
