@@ -1,0 +1,17 @@
+{
+  "appSessionId": "0x45865b6bf7d8bacc0f99f06cd6e0edecec943189cab95d1bc4b89216855da6fe",
+  "version": 1,
+  "status": "open",
+  "definition": {
+    "question": "Will ETH hit $5,000 by June 2025?",
+    "outcomes": [
+      "Yes",
+      "No"
+    ],
+    "resolutionDeadline": 1770247282,
+    "judge": "0xAcbc1429B4b050573B025C6dD6f9FaDC9B4AFD8A",
+    "bettorA": "0x3dA57c30d203238CaA8A641DC175A112beaCce4E",
+    "bettorB": "0xcDE5F3E39c539f025874EfD8DE127781C6597e75",
+    "betAmount": "1000000"
+  }
+}

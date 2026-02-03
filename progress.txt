@@ -158,6 +158,26 @@ Directory structure so far:
       types.ts
   market-state.json
 
+== Lesson 6: Verifying Market State ==
+Status: COMPLETED
+
+Files created:
+- src/scripts/07-verify-market.ts (queries app sessions, definition, ledger entries)
+
+Key findings:
+1. get_app_sessions: Each participant sees the same sessions they're involved in.
+   Multiple test runs created 3 open sessions. The latest is in market-state.json.
+2. get_app_definition: Confirms protocol NitroRPC/0.4, participants in order
+   [bettorA, bettorB, judge], weights [1,1,2], quorum 2, challenge 3600s.
+3. get_ledger_entries: Shows credits/debits per participant. Each user only sees
+   their own entries. accountType 0 appears for app session allocations.
+4. sessionData is correctly stored and can be parsed back as JSON.
+
+Notes:
+- There are 3 open sessions from test runs. Later scripts should use the
+  appSessionId from market-state.json for consistency.
+- The RPCChannelStatus.Open filter correctly returns only active sessions.
+
 == README & docs ==
 - README.md populated: purpose (hands-on Yellow intro via prediction market), audience
   (learn-by-doing devs), three-file setup (instructor prompt / LESSON_PLAN.md / progress.txt),
