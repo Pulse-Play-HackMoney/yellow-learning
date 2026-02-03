@@ -1,0 +1,41 @@
+== Lesson 1: Project Setup & First Connection ==
+Status: COMPLETED
+
+Files created:
+- tsconfig.json (ES2022, ESNext modules, bundler resolution)
+- .env.example (template for 3 private keys + Alchemy RPC URL)
+- src/config.ts (network constants: Clearnode WS, custody, adjudicator, token addresses)
+- src/scripts/01-connect.ts (WebSocket connection + get_config)
+
+Packages installed:
+- ws + @types/ws (Node 20 doesn't have global WebSocket)
+
+Issues encountered & resolved:
+1. Node 20 has no global WebSocket -- installed `ws` package
+2. Clearnode sends an unsolicited `assets` message before the get_config response --
+   added filtering to only parse messages containing "get_config"
+3. The Nitro RPC message format uses {res: [id, method, params]} object wrapper,
+   not a raw JSON array as originally assumed
+4. Lesson plan had wrong token address (0x1c7D...7238). Actual ytest.usd token on
+   sandbox is 0xDB9F293e3898c9E5536A3be1b0C56c89d2b32DEb (discovered from assets message)
+5. RPCNetworkInfo fields are custodyAddress/adjudicatorAddress (not custody/adjudicator),
+   and there is no tokens array on the network info type
+
+Key facts from get_config response:
+- Broker address: 0xc7E6827ad9DA2c89188fAEd836F9285E6bFdCCCC
+- Supported networks: ethereum_sepolia, linea_sepolia, xrpl_evm_testnet, polygon_amoy, base_sepolia
+- Custody (Sepolia): 0x019B65A265EB3363822f2752141b3dF16131b262
+- Adjudicator (Sepolia): 0x7c7ccbc98469190849BCC6c926307794fDfB11F2
+
+NOTE FOR FUTURE AGENT: Revisit the yellow-ts SDK (https://github.com/stevenzeiler/yellow-ts)
+around Lesson 10 (Web UI). It wraps @erc7824/nitrolite with auto-reconnection, request/response
+correlation, and event subscriptions -- and works in the browser without needing the `ws` package.
+Could significantly simplify the React integration. Link also in LESSON_PLAN.md under Yellow documentation.
+
+Directory structure so far:
+  src/
+    config.ts
+    scripts/
+      01-connect.ts
+    helpers/    (empty, for lesson 2)
+    market/     (empty, for lesson 5)
