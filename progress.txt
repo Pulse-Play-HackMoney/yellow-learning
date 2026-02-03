@@ -77,6 +77,31 @@ Wallet addresses:
 - Bettor B: 0xcDE5F3E39c539f025874EfD8DE127781C6597e75
 - Judge:    0xAcbc1429B4b050573B025C6dD6f9FaDC9B4AFD8A
 
+== Lesson 4: Opening a Channel & Depositing ==
+Status: COMPLETED
+
+Files created:
+- src/scripts/04-channel.ts (NitroliteClient setup + channel creation via RPC)
+- src/scripts/05-balance.ts (check unified balances for all 3 wallets)
+
+Key findings:
+1. Channel creation via RPC works without on-chain finalization when using faucet funds.
+   The Clearnode handles everything off-chain for sandbox/faucet tokens.
+2. On-chain operations (approveTokens, deposit, createChannel on-chain) require Sepolia ETH
+   for gas. The Alchemy demo RPC URL is rate-limited (429 errors).
+3. The channel has 2 participants: the user's wallet + the broker (Clearnode) address.
+   Initial allocations are 0 since faucet funds are already in unified balance.
+4. Channel ID for Bettor A: 0x14203a43cea4b3ca4556a4d8368569f32645f95e02aebfc40ae829eb9402b111
+5. Broker address (Clearnode participant): 0xc7E6827ad9DA2c89188fAEd836F9285E6bFdCCCC
+6. Balances after faucet calls have accumulated: each wallet now has 30,000,000 ytest.usd
+
+NitroliteClient config pattern:
+  - publicClient + walletClient from viem
+  - WalletStateSigner wraps the walletClient
+  - addresses: { custody, adjudicator }
+  - chainId: sepolia.id (11155111)
+  - challengeDuration: 3600n
+
 Directory structure so far:
   src/
     config.ts
@@ -85,4 +110,10 @@ Directory structure so far:
     helpers/
       rpc.ts
       auth.ts
+    scripts/
+      01-connect.ts
+      02-auth.ts
+      03-faucet.ts
+      04-channel.ts
+      05-balance.ts
     market/     (empty, for lesson 5)
