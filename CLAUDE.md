@@ -1,4 +1,4 @@
-This is a repository for teaching a developer according the the ./LESSON_PLAN.md file.
+This is a repository for teaching a developer according to the ./LESSON_PLAN.md file.
 
 The user will either ask to begin the next lesson (may even say a specific lesson), or may have questions and concerns regarding the current lesson.
 

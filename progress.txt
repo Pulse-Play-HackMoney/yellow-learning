@@ -102,11 +102,48 @@ NitroliteClient config pattern:
   - chainId: sepolia.id (11155111)
   - challengeDuration: 3600n
 
+== Lesson 5: Creating a Prediction Market ==
+Status: COMPLETED
+
+Files created:
+- src/market/types.ts (MarketDefinition, MarketState interfaces)
+- src/scripts/06-create-market.ts (authenticates all 3 parties, creates app session)
+- market-state.json (saved state for use by later scripts)
+
+Issues encountered & resolved:
+1. Application name mismatch: The auth session's application name must match the
+   app definition's application field. Fixed by passing { application: "prediction-market" }
+   to authenticate().
+2. Multi-party signing: createAppSessionMessage() only signs with one signer.
+   The Clearnode requires ALL participants' signatures on the create message.
+   Fix: parse the JSON message, have each signer sign the `req` payload, push
+   signatures to the `sig` array:
+     const msgObj = JSON.parse(sessionMsg);
+     msgObj.sig.push(await signerB(msgObj.req));
+     msgObj.sig.push(await signerJudge(msgObj.req));
+3. All 3 participants must be authenticated (open WS + auth flow) before
+   the session can be created.
+
+Key implementation notes:
+- Protocol version: RPCProtocolVersion.NitroRPC_0_4 (SDK doesn't have 0.5)
+- Weights [1,1,2] with quorum 2: judge alone can act, both bettors together can act
+- nonce: Date.now() makes each session unique
+- session_data: JSON.stringify of the market question/outcomes/deadline
+- Allocations lock funds from unified balance into the app session
+- App Session ID: 0x8f90fe64da6c5b0ad48b62da47776e77a536e51e5801535f57eefa420a93114f
+- Version starts at 1, status "open"
+
+Balance state after market creation:
+- Bettor A: 39,000,000 (was 40M, locked 1M)
+- Bettor B: 39,000,000 (was 40M, locked 1M)
+- Judge:    40,000,000 (unchanged, locked 0)
+
+NOTE: The faucet was called multiple times during dev, so balances accumulated
+beyond the initial 10M per wallet. Each faucet call adds 10M.
+
 Directory structure so far:
   src/
     config.ts
-    scripts/
-      01-connect.ts
     helpers/
       rpc.ts
       auth.ts
@@ -116,4 +153,13 @@ Directory structure so far:
       03-faucet.ts
       04-channel.ts
       05-balance.ts
-    market/     (empty, for lesson 5)
+      06-create-market.ts
+    market/
+      types.ts
+  market-state.json
+
+== README & docs ==
+- README.md populated: purpose (hands-on Yellow intro via prediction market), audience
+  (learn-by-doing devs), three-file setup (instructor prompt / LESSON_PLAN.md / progress.txt),
+  requirements (LLM interface), and how to start (prompt LLM to begin teaching).
+- CLAUDE.md typo fixed: "according the the" -> "according to the".
