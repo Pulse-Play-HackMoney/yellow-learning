@@ -224,6 +224,28 @@ Key findings:
 
 Full lifecycle complete: create → resolve → close → settled.
 
+== Lesson 9: Session Keys for Automation ==
+Status: COMPLETED
+
+Files created:
+- src/scripts/10-session-keys.ts (session key lifecycle demo)
+
+Issues encountered & resolved:
+1. No parseRevokeSessionKeyResponse in the SDK -- parse revoke response manually
+   with JSON.parse, access revokeResponse.res[2].session_key.
+2. Revocation must be done from the SAME signer/connection that created the key.
+   Trying to revoke key2 from signer1 (different connection) gives "invalid signature".
+   Fix: use signer2 on ws2 to revoke key2.
+3. get_session_keys list is scoped -- a session key doesn't see itself in the list,
+   only other keys for the same wallet. The querying key is implicitly active.
+
+Key implementation notes:
+- generatePrivateKey() from viem/accounts creates ephemeral session keys
+- Each auth creates a new session key with: application, scope, allowances, expires_at
+- RPCAllowanceUsage tracks {asset, allowance, used} per key
+- Multiple session keys can be active simultaneously for the same wallet
+- SessionKeyStateSigner exists in the SDK for on-chain signing with session keys
+
 == README & docs ==
 - README.md populated: purpose (hands-on Yellow intro via prediction market), audience
   (learn-by-doing devs), three-file setup (instructor prompt / LESSON_PLAN.md / progress.txt),
