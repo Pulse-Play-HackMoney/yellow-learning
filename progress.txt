@@ -203,6 +203,27 @@ Market resolution result:
 - App session version: 2
 - App session ID: 0x45865b6bf7d8bacc0f99f06cd6e0edecec943189cab95d1bc4b89216855da6fe
 
+== Lesson 8: Closing & Settling ==
+Status: COMPLETED
+
+Files created:
+- src/scripts/09-close-market.ts (closes app session, verifies balance settlement)
+
+Key findings:
+1. close_app_session allocations must match the last submit_app_state allocations.
+2. Judge can close alone (weight 2 >= quorum 2), single signature sufficient.
+3. Status transitions: "open" → (still "open" after resolve) → "closed" after close.
+4. Final version incremented to 3 (create=1, resolve=2, close=3).
+5. Funds correctly settled:
+   - Bettor A: 37M → 39M (+2M, the full pot)
+   - Bettor B: 37M → 37M (+0, lost the bet)
+   - Judge:    40M → 40M (unchanged)
+6. Note: Bettor balances were 37M (not 39M) before close because the earlier
+   test-run sessions had also locked 1M each. With 3 open sessions each locking
+   1M, that's 3M locked from the 40M faucet total = 37M available.
+
+Full lifecycle complete: create → resolve → close → settled.
+
 == README & docs ==
 - README.md populated: purpose (hands-on Yellow intro via prediction market), audience
   (learn-by-doing devs), three-file setup (instructor prompt / LESSON_PLAN.md / progress.txt),
