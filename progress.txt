@@ -246,6 +246,70 @@ Key implementation notes:
 - Multiple session keys can be active simultaneously for the same wallet
 - SessionKeyStateSigner exists in the SDK for on-chain signing with session keys
 
+== Lesson 10: Web UI ==
+Status: COMPLETED
+
+Files created:
+- vite.config.ts (Vite config, root: src/web, envDir: ../../)
+- src/web/index.html (HTML entry point)
+- src/web/main.tsx (React root)
+- src/web/App.tsx (main app component with 3 panels + inline CSS)
+- src/web/hooks/useYellow.ts (WS connection + auth for browser)
+- src/web/hooks/useMarket.ts (create, list, resolve, close markets)
+
+Key implementation notes:
+1. Browser has native WebSocket -- no `ws` package needed. Rewrote sendAndWait
+   and authenticate as browser-compatible versions in useYellow.ts.
+2. Private keys exposed via VITE_ prefix env vars (demo only, never in production).
+3. Added "jsx": "react-jsx" and "types": ["vite/client"] to tsconfig.json.
+4. App uses dark terminal aesthetic with JetBrains Mono + Space Mono fonts.
+5. Three panels: wallet connection bar, create market form, active markets list.
+6. Multi-party signing reused from Lesson 5: parse msg JSON, collect sigs from
+   all 3 signers, push to sig array.
+7. Market state tracked locally (resolvedIds set) since submit_app_state doesn't
+   change the session status from "open" -- only close_app_session does.
+8. Vite build succeeds (1.3MB bundle, mostly viem). Dev server runs on :5173.
+9. Did NOT use yellow-ts SDK for this lesson -- kept consistent with the rest of
+   the course using direct @erc7824/nitrolite calls. Could be a future improvement.
+
+Packages installed:
+- react, react-dom, @vitejs/plugin-react, vite
+- @types/react, @types/react-dom
+
+Final directory structure:
+  src/
+    config.ts
+    helpers/
+      rpc.ts
+      auth.ts
+    scripts/
+      01-connect.ts
+      02-auth.ts
+      03-faucet.ts
+      04-channel.ts
+      05-balance.ts
+      06-create-market.ts
+      07-verify-market.ts
+      08-resolve-market.ts
+      09-close-market.ts
+      10-session-keys.ts
+    market/
+      types.ts
+      engine.ts
+    web/
+      index.html
+      main.tsx
+      App.tsx
+      hooks/
+        useYellow.ts
+        useMarket.ts
+  vite.config.ts
+  tsconfig.json
+  market-state.json
+  .env / .env.example
+
+== ALL 10 LESSONS COMPLETED ==
+
 == README & docs ==
 - README.md populated: purpose (hands-on Yellow intro via prediction market), audience
   (learn-by-doing devs), three-file setup (instructor prompt / LESSON_PLAN.md / progress.txt),
