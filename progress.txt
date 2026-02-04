@@ -178,6 +178,31 @@ Notes:
   appSessionId from market-state.json for consistency.
 - The RPCChannelStatus.Open filter correctly returns only active sessions.
 
+== Lesson 7: Judge Resolves the Market ==
+Status: COMPLETED
+
+Files created:
+- src/market/engine.ts (computeResolutionAllocations function)
+- src/scripts/08-resolve-market.ts (judge submits state update)
+
+Key findings:
+1. submit_app_state with NitroRPC/0.4 requires: app_session_id, intent, version, allocations
+2. Intent: RPCAppStateIntent.Operate for normal state transitions
+3. Version must be previousVersion + 1 exactly (1 → 2)
+4. Judge's weight 2 meets quorum 2 alone -- single signature is sufficient
+5. After resolution, status remains "open" (not "resolved"). The session
+   is still active until explicitly closed in Lesson 8.
+6. createSubmitAppStateMessage is generic over protocol version:
+   createSubmitAppStateMessage<RPCProtocolVersion.NitroRPC_0_4>(signer, params)
+   But TypeScript infers it from the params shape (intent field = v04).
+
+Market resolution result:
+- Outcome: 0 (Yes, Bettor A wins)
+- Winner gets full pot: 2,000,000 ytest.usd
+- Loser and judge: 0
+- App session version: 2
+- App session ID: 0x45865b6bf7d8bacc0f99f06cd6e0edecec943189cab95d1bc4b89216855da6fe
+
 == README & docs ==
 - README.md populated: purpose (hands-on Yellow intro via prediction market), audience
   (learn-by-doing devs), three-file setup (instructor prompt / LESSON_PLAN.md / progress.txt),
