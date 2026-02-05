@@ -22,6 +22,7 @@ import {
   createECDSAMessageSigner,
   createGetLedgerBalancesMessage,
   type MessageSigner,
+  parseGetLedgerBalancesResponse,
 } from "@erc7824/nitrolite";
 import { sendAndWaitBrowser } from "./hooks/useYellow";
 
@@ -315,14 +316,12 @@ export default function WagmiExample() {
       const challengeParsed = JSON.parse(challengeRaw);
       const challenge = challengeParsed.res[2].challenge_message;
 
-      console.log("challenge", challenge);
       // Step 2: Sign challenge with EIP-712 (THIS TRIGGERS METAMASK POPUP)
       const eip712Signer = createEIP712AuthMessageSigner(
         walletClient,
         { scope, session_key: sessionKey.address, expires_at: expiresAt, allowances },
         { name: APP_NAME },
       );
-      console.log("challenge2", challenge);
 
       const verifyMsg = await createAuthVerifyMessageFromChallenge(eip712Signer, challenge);
       const verifyRaw = await sendAndWaitBrowser(socket, verifyMsg, "auth_verify");
@@ -334,7 +333,8 @@ export default function WagmiExample() {
 
       // Step 3: Create session signer for future use (NO MORE METAMASK POPUPS!)
       const sessionSigner = createECDSAMessageSigner(sessionKey.privateKey);
-      setSigner(sessionSigner);
+      console.log("sessionSigner", sessionSigner);
+      setSigner(() => sessionSigner);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -345,23 +345,23 @@ export default function WagmiExample() {
   // ─── Phase 4: Fetch Balance (uses session key - no popup!) ──────────────────
 
   const handleFetchBalance = useCallback(async () => {
-    if (!signer || !ws || !address) return;
+    if (!signer || !ws) return;
 
     setIsFetchingBalance(true);
-
+console.log("signer", signer);
     try {
-      const balanceMsg = await createGetLedgerBalancesMessage(signer, address);
+      const balanceMsg = await createGetLedgerBalancesMessage(signer);
       const balanceRaw = await sendAndWaitBrowser(ws, balanceMsg, "get_ledger_balances");
-      const balanceParsed = JSON.parse(balanceRaw);
+      const balanceParsed = parseGetLedgerBalancesResponse(balanceRaw);
 
-      const balanceList = balanceParsed.res[2].balances || [];
+      const balanceList = balanceParsed.params.ledgerBalances || [];
       setBalances(balanceList);
     } catch (err) {
       console.error("Balance fetch error:", err);
     } finally {
       setIsFetchingBalance(false);
     }
-  }, [signer, ws, address]);
+  }, [signer, ws]);
 
   // ─── Render ─────────────────────────────────────────────────────────────────
 
