@@ -315,3 +315,60 @@ Final directory structure:
   (learn-by-doing devs), three-file setup (instructor prompt / LESSON_PLAN.md / progress.txt),
   requirements (LLM interface), and how to start (prompt LLM to begin teaching).
 - CLAUDE.md typo fixed: "according the the" -> "according to the".
+
+== Bonus: Wagmi + MetaMask Web Example ==
+Status: COMPLETED
+
+Files created:
+- src/web/wagmi-config.ts (wagmi client config with injected connector for Sepolia)
+- src/web/WagmiExample.tsx (main component demonstrating 4-phase auth flow)
+- src/web/wagmi-main.tsx (entry point with WagmiProvider + QueryClientProvider)
+- src/web/wagmi-index.html (HTML entry point at /wagmi-index.html)
+
+Packages installed:
+- wagmi, @tanstack/react-query
+
+Key implementation notes:
+1. The example demonstrates how MetaMask only signs ONCE (EIP-712 auth challenge).
+   After that, all subsequent RPC calls use a client-generated session key.
+2. Wagmi's useWalletClient() returns a viem-compatible WalletClient that works
+   directly with createEIP712AuthMessageSigner() from @erc7824/nitrolite.
+3. Four phases visualized:
+   - Phase 1: Connect Wallet (MetaMask popup via wagmi useConnect)
+   - Phase 2: Generate Session Key (client-side, no popup)
+   - Phase 3: Authenticate (ONE MetaMask popup for EIP-712 signing)
+   - Phase 4: Use Session Key (fetch balance with NO wallet popup)
+4. Uses same styling/palette as App.tsx for consistency.
+5. Reuses sendAndWaitBrowser from useYellow.ts for WebSocket communication.
+
+To run: `npx vite` then navigate to /wagmi-index.html
+
+This example is educational, showing developers how Yellow Network minimizes
+wallet popups through session keys - the key insight being that MetaMask only
+needs to sign once during initial authentication.
+
+== Bug Fix: walletClient stays undefined (chain mismatch) ==
+Status: COMPLETED
+
+Problem:
+After implementing the loading state fix, the "Waiting for wallet..." message never goes away.
+The walletClient stays undefined indefinitely.
+
+Root Cause:
+Wagmi's useWalletClient() returns undefined when MetaMask is connected to a different chain
+than what's configured. The wagmi-config.ts is set for Sepolia only, but MetaMask may be
+connected to mainnet or another chain. When there's a chain mismatch:
+- isConnected = true (account is connected)
+- walletClient = undefined (chain mismatch)
+- isLoading = false (not loading, just no valid client)
+
+Fix Applied:
+1. Added imports: useSwitchChain from wagmi, sepolia from wagmi/chains
+2. Added useSwitchChain() hook and isWrongChain computed state:
+   const { switchChain } = useSwitchChain();
+   const isWrongChain = isConnected && !isWalletClientLoading && !walletClient;
+3. Updated Phase 3 button logic to show "Switch to Sepolia" button when wrong chain detected
+4. Button calls switchChain({ chainId: sepolia.id }) to prompt MetaMask network switch
+
+Files modified:
+- src/web/WagmiExample.tsx (added chain detection and switch functionality)
